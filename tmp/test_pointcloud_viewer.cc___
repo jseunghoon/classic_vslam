@@ -1,0 +1,26 @@
+#include "pointcloud_viewer.h"
+#include <cmath>
+
+int main()
+{
+    PointCloudViewer viewer(800, 600);
+
+    std::vector<PointXYZRGB> points;
+
+    // 나선형 샘플 포인트 생성
+    for (float t = 0; t < 20; t += 0.05f) {
+        PointXYZRGB p;
+        p.x = std::cos(t);
+        p.y = std::sin(t);
+        p.z = t * 0.1f;
+        p.r = 255;
+        p.g = 100;
+        p.b = 0;
+        points.push_back(p);
+    }
+
+    viewer.SetPointCloud(points);
+    viewer.Run();
+
+    return 0;
+}

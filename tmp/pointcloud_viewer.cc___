@@ -1,0 +1,58 @@
+#include "pointcloud_viewer.h"
+
+PointCloudViewer::PointCloudViewer(int width, int height)
+{
+    cloud_.reset(new pcl::PointCloud<pcl::PointXYZRGB>);
+
+    viewer_ = std::make_shared<pcl::visualization::PCLVisualizer>("PCL Viewer");
+    viewer_->setSize(width, height);
+    viewer_->setBackgroundColor(0.1, 0.1, 0.1);
+    viewer_->addCoordinateSystem(1.0);
+    viewer_->initCameraParameters();
+}
+
+void PointCloudViewer::ConvertToPCL(const std::vector<PointXYZRGB>& input)
+{
+    cloud_->clear();
+    cloud_->reserve(input.size());
+
+    for (const auto& p : input) {
+        pcl::PointXYZRGB pt;
+        pt.x = p.x;
+        pt.y = p.y;
+        pt.z = p.z;
+        pt.r = p.r;
+        pt.g = p.g;
+        pt.b = p.b;
+        cloud_->push_back(pt);
+    }
+}
+
+void PointCloudViewer::SetPointCloud(const std::vector<PointXYZRGB>& points)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    ConvertToPCL(points);
+    updated_ = true;
+}
+
+void PointCloudViewer::Run()
+{
+    viewer_->addPointCloud<pcl::PointXYZRGB>(cloud_, "cloud");
+
+    while (!viewer_->wasStopped())
+    {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (updated_) {
+                viewer_->updatePointCloud(cloud_, "cloud");
+                updated_ = false;
+            }
+        }
+        viewer_->spinOnce(10);
+    }
+}
+
+void PointCloudViewer::Close()
+{
+    viewer_->close();
+}

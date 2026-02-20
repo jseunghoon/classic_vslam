@@ -1,0 +1,37 @@
+app:
+  name: my_project
+  version: 1.0
+
+sequences:
+  type: image_sequence # image_sequence, video
+  name: kitti_color
+  image_type: monocular # rgbd, stereo
+  path: /home/seunghoon/slam/datasets/kitti/data_odometry_color/dataset/sequences/00/image_2
+  channels: 3
+
+camera:
+  K: [718.856, 0.0, 607.1928, 0.0, 718.856, 185.2157, 0.0, 0.0, 1.0]
+  # P: [0.0, 0, 0, 0, 0, 0, 0, 1, 0]
+  # Distortion Coefficients: [k1, k2, p1, p2, k3]
+  D: [0, 0, 0, 0, 0]
+  # width: 640
+  # height: 480
+
+# various settings
+features:
+  enable_logging: true
+  max_connections: 20
+
+
+# void loadConfig() {
+#     YAML::Node config = YAML::LoadFile("camera.yaml");
+
+#     // 단일 값 읽기
+#     int width = config["camera"]["width"].as<int>();
+
+#     // 배열(행렬) 읽기
+#     std::vector<double> k_data = config["camera"]["K"].as<std::vector<double>>();
+    
+#     // cv::Mat이나 다른 구조체로 옮기기
+#     // cv::Mat K(3, 3, CV_64F, k_data.data());
+# }

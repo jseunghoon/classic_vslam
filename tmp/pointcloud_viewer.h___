@@ -1,0 +1,35 @@
+#pragma once
+
+#include <pcl/visualization/pcl_visualizer.h>
+#include <pcl/point_types.h>
+#include <pcl/point_cloud.h>
+#include <memory>
+#include <mutex>
+#include <vector>
+
+struct PointXYZRGB {
+    float x;
+    float y;
+    float z;
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+};
+
+class PointCloudViewer {
+public:
+    PointCloudViewer(int width = 1024, int height = 768);
+    ~PointCloudViewer() = default;
+
+    void SetPointCloud(const std::vector<PointXYZRGB>& points);
+    void Run();
+    void Close();
+
+private:
+    void ConvertToPCL(const std::vector<PointXYZRGB>& input);
+
+    pcl::PointCloud<pcl::PointXYZRGB>::Ptr cloud_;
+    std::shared_ptr<pcl::visualization::PCLVisualizer> viewer_;
+    std::mutex mutex_;
+    bool updated_ = false;
+};
